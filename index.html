@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PortfolioForge — Build Your Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Epilogue:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0c0c0f;
+  --surface: #141418;
+  --surface2: #1c1c22;
+  --border: #2a2a35;
+  --accent: #6c63ff;
+  --accent2: #ff6b6b;
+  --gold: #ffd166;
+  --text: #e8e8f0;
+  --muted: #7070888;
+  --muted: #707088;
+  --success: #06d6a0;
+  --radius: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Epilogue', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── LAYOUT ── */
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 2rem 1.5rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  margin-bottom: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.logo-dot { color: var(--accent); }
+
+.step-nav { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 0.875rem;
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+.step-item:hover { background: var(--surface2); color: var(--text); }
+.step-item.active { background: var(--surface2); color: var(--text); border-color: var(--border); }
+.step-item.done { color: var(--success); }
+.step-item.done .step-num { background: var(--success); color: #000; }
+
+.step-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.step-item.active .step-num { background: var(--accent); color: #fff; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.progress-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 0.5rem;
+}
+
+.progress-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  padding: 3rem;
+  max-width: 800px;
+}
+
+.step-panel { display: none; }
+.step-panel.active { display: block; animation: fadeUp 0.3s ease; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.step-header { margin-bottom: 2rem; }
+.step-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.step-header h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.step-header p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+  line-height: 1.6;
+}
+
+/* ── FORM FIELDS ── */
+.field-group { margin-bottom: 1.5rem; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+  letter-spacing: 0.04em;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  color: var(--text);
+  font-family: 'Epilogue', sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+}
+input::placeholder, textarea::placeholder { color: #404055; }
+textarea { resize: vertical; min-height: 90px; }
+select option { background: var(--surface2); }
+
+/* ── REPEATER CARDS ── */
+.repeater { display: flex; flex-direction: column; gap: 1rem; }
+
+.rep-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  position: relative;
+}
+
+.rep-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.rep-card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.btn-remove {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+  transition: all 0.2s;
+}
+.btn-remove:hover { border-color: var(--accent2); color: var(--accent2); }
+
+.btn-add {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  border-radius: var(--radius);
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-family: 'Epilogue', sans-serif;
+  width: 100%;
+  justify-content: center;
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+}
+.btn-add:hover { border-color: var(--accent); color: var(--accent); background: rgba(108,99,255,0.05); }
+
+/* ── SKILLS TAGS ── */
+.skills-input-row {
+  display: flex; gap: 0.5rem; margin-bottom: 0.75rem;
+}
+.skills-input-row input { flex: 1; }
+.btn-tag-add {
+  padding: 0.75rem 1rem;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.btn-tag-add:hover { background: #5a52e0; }
+
+.tags-container {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  min-height: 40px;
+}
+.tag {
+  display: flex; align-items: center; gap: 0.4rem;
+  background: rgba(108,99,255,0.15);
+  border: 1px solid rgba(108,99,255,0.3);
+  color: var(--accent);
+  border-radius: 100px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+.tag button {
+  background: none; border: none; color: inherit; cursor: pointer;
+  font-size: 0.9rem; line-height: 1; padding: 0;
+  opacity: 0.6; transition: opacity 0.2s;
+}
+.tag button:hover { opacity: 1; }
+
+/* ── THEME PICKER ── */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.theme-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.theme-card:hover { transform: translateY(-2px); }
+.theme-card.selected { border-color: var(--accent); }
+
+.theme-preview {
+  height: 80px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  position: relative;
+  overflow: hidden;
+}
+.theme-label {
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  text-align: center;
+  background: var(--surface2);
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--muted);
+}
+.theme-card.selected .theme-label { color: var(--accent); }
+
+/* ── NAVIGATION BUTTONS ── */
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.btn-prev, .btn-next, .btn-generate {
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--radius);
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-prev {
+  background: var(--surface2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.btn-prev:hover { color: var(--text); border-color: var(--accent); }
+
+.btn-next {
+  background: var(--accent);
+  color: #fff;
+  margin-left: auto;
+}
+.btn-next:hover { background: #5a52e0; transform: translateX(2px); }
+
+.btn-generate {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  padding: 0.9rem 2.5rem;
+  font-size: 1rem;
+  margin-left: auto;
+  letter-spacing: 0.02em;
+}
+.btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,0.3); }
+
+/* ── SECTION DIVIDER ── */
+.section-divider {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 1.75rem 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── CHECKBOX ── */
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.checkbox-row input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.checkbox-row label {
+  font-family: 'Epilogue', sans-serif;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0;
+  cursor: pointer;
+  letter-spacing: 0;
+}
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: 1.5rem; }
+  .field-row, .field-row-3 { grid-template-columns: 1fr; }
+  .theme-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="logo">Portfolio<span class="logo-dot">Forge</span></div>
+
+    <nav class="step-nav" id="step-nav">
+      <div class="step-item active" data-step="1">
+        <span class="step-num">1</span> Personal Info
+      </div>
+      <div class="step-item" data-step="2">
+        <span class="step-num">2</span> About & Bio
+      </div>
+      <div class="step-item" data-step="3">
+        <span class="step-num">3</span> Experience
+      </div>
+      <div class="step-item" data-step="4">
+        <span class="step-num">4</span> Education
+      </div>
+      <div class="step-item" data-step="5">
+        <span class="step-num">5</span> Skills
+      </div>
+      <div class="step-item" data-step="6">
+        <span class="step-num">6</span> Projects
+      </div>
+      <div class="step-item" data-step="7">
+        <span class="step-num">7</span> Theme & Style
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="progress-label">Progress — <span id="progress-text">Step 1 of 7</span></div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:14%"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- STEP 1: Personal Info -->
+    <div class="step-panel active" id="step-1">
+      <div class="step-header">
+        <div class="step-tag">Step 01 / 07</div>
+        <h1>Personal Information</h1>
+        <p>Start with your core identity. This appears in the hero section and contact area.</p>
+      </div>
+
+      <div class="field-group">
+        <label>Full Name *</label>
+        <input type="text" id="name" placeholder="e.g. Priya Sharma" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label>Professional Title *</label>
+          <input type="text" id="title" placeholder="e.g. Full Stack Developer" />
+        </div>
+        <div class="field-group">
+          <label>Location</label>
+          <input type="text" id="location" placeholder="e.g. Mumbai, India" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label>Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com" />
+        </div>
+        <div class="field-group">
+          <label>Phone Number</label>
+          <input type="text" id="phone" placeholder="+91 98765 43210" />
+        </div>
+      </div>
+
+      <div class="section-divider">Social Links</div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label>LinkedIn URL</label>
+          <input type="url" id="linkedin" placeholder="https://linkedin.com/in/..." />
+        </div>
+        <div class="field-group">
+          <label>GitHub URL</label>
+          <input type="url" id="github" placeholder="https://github.com/..." />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label>Portfolio / Website</label>
+          <input type="url" id="website" placeholder="https://yoursite.com" />
+        </div>
+        <div class="field-group">
+          <label>Twitter / X</label>
+          <input type="url" id="twitter" placeholder="https://twitter.com/..." />
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <button class="btn-next" onclick="goStep(2)">Next: About & Bio →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: About -->
+    <div class="step-panel" id="step-2">
+      <div class="step-header">
+        <div class="step-tag">Step 02 / 07</div>
+        <h1>About You</h1>
+        <p>Write a compelling bio. This is the first thing visitors read after your name.</p>
+      </div>
+
+      <div class="field-group">
+        <label>Short Tagline / Headline</label>
+        <input type="text" id="tagline" placeholder="e.g. I build fast, beautiful web experiences" />
+      </div>
+
+      <div class="field-group">
+        <label>Bio / Summary *</label>
+        <textarea id="bio" rows="5" placeholder="Tell your story. What do you do, what drives you, what makes you unique? 3–5 sentences works great."></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label>Years of Experience</label>
+          <input type="number" id="years-exp" placeholder="e.g. 5" min="0" max="50" />
+        </div>
+        <div class="field-group">
+          <label>Currently Open To</label>
+          <select id="open-to">
+            <option value="">Select...</option>
+            <option>Full-time Roles</option>
+            <option>Freelance / Contract</option>
+            <option>Internships</option>
+            <option>Not actively looking</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-divider">Fun Stats (optional)</div>
+      <div class="field-row-3">
+        <div class="field-group">
+          <label>Projects Completed</label>
+          <input type="number" id="stat-projects" placeholder="e.g. 30" />
+        </div>
+        <div class="field-group">
+          <label>Clients Served</label>
+          <input type="number" id="stat-clients" placeholder="e.g. 12" />
+        </div>
+        <div class="field-group">
+          <label>Cups of Coffee ☕</label>
+          <input type="number" id="stat-coffee" placeholder="e.g. 1000" />
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <button class="btn-prev" onclick="goStep(1)">← Back</button>
+        <button class="btn-next" onclick="goStep(3)">Next: Experience →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Experience -->
+    <div class="step-panel" id="step-3">
+      <div class="step-header">
+        <div class="step-tag">Step 03 / 07</div>
+        <h1>Work Experience</h1>
+        <p>Add your professional history. Most recent first.</p>
+      </div>
+
+      <div class="repeater" id="experience-list"></div>
+      <button class="btn-add" onclick="addExperience()">+ Add Work Experience</button>
+
+      <div class="step-actions">
+        <button class="btn-prev" onclick="goStep(2)">← Back</button>
+        <button class="btn-next" onclick="goStep(4)">Next: Education →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Education -->
+    <div class="step-panel" id="step-4">
+      <div class="step-header">
+        <div class="step-tag">Step 04 / 07</div>
+        <h1>Education</h1>
+        <p>Add your academic background, certifications, and courses.</p>
+      </div>
+
+      <div class="repeater" id="education-list"></div>
+      <button class="btn-add" onclick="addEducation()">+ Add Education</button>
+
+      <div class="step-actions">
+        <button class="btn-prev" onclick="goStep(3)">← Back</button>
+        <button class="btn-next" onclick="goStep(5)">Next: Skills →</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: Skills -->
+    <div class="step-panel" id="step-5">
+      <div class="step-header">
+        <div class="step-tag">Step 05 / 07</div>
+        <h1>Skills & Technologies</h1>
+        <p>Add skills grouped by category. Press Enter or click Add after each skill.</p>
+      </div>
+
+      <div id="skill-groups"></div>
+      <button class="btn-add" onclick="addSkillGroup()">+ Add Skill Category</button>
+
+      <div class="step-actions">
+        <button class="btn-prev" onclick="goStep(4)">← Back</button>
+        <button class="btn-next" onclick="goStep(6)">Next: Projects →</button>
+      </div>
+    </div>
+
+    <!-- STEP 6: Projects -->
+    <div class="step-panel" id="step-6">
+      <div class="step-header">
+        <div class="step-tag">Step 06 / 07</div>
+        <h1>Projects</h1>
+        <p>Showcase your best work. Include live links and GitHub repos when possible.</p>
+      </div>
+
+      <div class="repeater" id="projects-list"></div>
+      <button class="btn-add" onclick="addProject()">+ Add Project</button>
+
+      <div class="step-actions">
+        <button class="btn-prev" onclick="goStep(5)">← Back</button>
+        <button class="btn-next" onclick="goStep(7)">Next: Theme →</button>
+      </div>
+    </div>
+
+    <!-- STEP 7: Theme -->
+    <div class="step-panel" id="step-7">
+      <div class="step-header">
+        <div class="step-tag">Step 07 / 07</div>
+        <h1>Theme & Style</h1>
+        <p>Choose a visual style for your portfolio.</p>
+      </div>
+
+      <div class="theme-grid" id="theme-grid">
+        <div class="theme-card selected" data-theme="dark-electric" onclick="selectTheme(this)">
+          <div class="theme-preview" style="background:#0a0a0f; color:#6c63ff;">
+            <span style="position:relative;z-index:1">Dark Electric</span>
+            <div style="position:absolute;inset:0;background:radial-gradient(circle at 30% 50%,rgba(108,99,255,0.3),transparent 60%)"></div>
+          </div>
+          <div class="theme-label">dark-electric</div>
+        </div>
+        <div class="theme-card" data-theme="light-minimal" onclick="selectTheme(this)">
+          <div class="theme-preview" style="background:#fafafa; color:#111;">
+            <span>Light Minimal</span>
+          </div>
+          <div class="theme-label">light-minimal</div>
+        </div>
+        <div class="theme-card" data-theme="warm-editorial" onclick="selectTheme(this)">
+          <div class="theme-preview" style="background:#f5f0e8; color:#c84b2f;">
+            <span style="font-family:serif;font-weight:900">Warm Editorial</span>
+          </div>
+          <div class="theme-label">warm-editorial</div>
+        </div>
+        <div class="theme-card" data-theme="neon-dark" onclick="selectTheme(this)">
+          <div class="theme-preview" style="background:#050510; color:#00f5d4;">
+            <span>Neon Dark</span>
+            <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,245,212,0.1),rgba(255,0,128,0.1))"></div>
+          </div>
+          <div class="theme-label">neon-dark</div>
+        </div>
+        <div class="theme-card" data-theme="forest" onclick="selectTheme(this)">
+          <div class="theme-preview" style="background:#1a2e1a; color:#a8d5a2;">
+            <span>Forest</span>
+          </div>
+          <div class="theme-label">forest</div>
+        </div>
+        <div class="theme-card" data-theme="sunset" onclick="selectTheme(this)">
+          <div class="theme-preview" style="background:#1a0a1a; color:#ff6b6b;">
+            <span style="background:linear-gradient(135deg,#ff6b6b,#ffd166);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Sunset</span>
+          </div>
+          <div class="theme-label">sunset</div>
+        </div>
+      </div>
+
+      <div class="section-divider">Additional Options</div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label>Emoji / Icon for Hero</label>
+          <input type="text" id="hero-emoji" placeholder="e.g. 👨‍💻 or 🚀 or leave blank" />
+        </div>
+        <div class="field-group">
+          <label>CTA Button Label</label>
+          <input type="text" id="cta-label" placeholder="e.g. Hire Me, Let's Talk" value="Let's Connect" />
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="show-stats" checked />
+        <label for="show-stats">Show stats section (projects, clients, etc.)</label>
+      </div>
+      <div class="checkbox-row" style="margin-top:0.5rem">
+        <input type="checkbox" id="show-contact" checked />
+        <label for="show-contact">Include contact form / section</label>
+      </div>
+
+      <div class="step-actions">
+        <button class="btn-prev" onclick="goStep(6)">← Back</button>
+        <button class="btn-generate" onclick="generatePortfolio()">✦ Generate Portfolio</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   STATE
+════════════════════════════════════════ */
+let currentStep = 1;
+const totalSteps = 7;
+let selectedTheme = 'dark-electric';
+let experienceCount = 0;
+let educationCount = 0;
+let projectCount = 0;
+let skillGroupCount = 0;
+
+/* ════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════ */
+function goStep(n) {
+  document.getElementById(`step-${currentStep}`).classList.remove('active');
+  document.querySelectorAll('.step-item').forEach(el => {
+    const s = parseInt(el.dataset.step);
+    el.classList.remove('active');
+    if (s < n) el.classList.add('done');
+    else el.classList.remove('done');
+  });
+  currentStep = n;
+  document.getElementById(`step-${n}`).classList.add('active');
+  document.querySelector(`[data-step="${n}"]`).classList.add('active');
+  const pct = Math.round((n / totalSteps) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `Step ${n} of ${totalSteps}`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('.step-item').forEach(el => {
+  el.addEventListener('click', () => goStep(parseInt(el.dataset.step)));
+});
+
+/* ════════════════════════════════════════
+   EXPERIENCE REPEATER
+════════════════════════════════════════ */
+function addExperience() {
+  const id = ++experienceCount;
+  const list = document.getElementById('experience-list');
+  const card = document.createElement('div');
+  card.className = 'rep-card';
+  card.id = `exp-${id}`;
+  card.innerHTML = `
+    <div class="rep-card-header">
+      <span class="rep-card-title">Experience #${id}</span>
+      <button class="btn-remove" onclick="removeCard('exp-${id}')">Remove</button>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Job Title *</label>
+        <input type="text" name="exp-title-${id}" placeholder="e.g. Senior Developer" />
+      </div>
+      <div class="field-group">
+        <label>Company *</label>
+        <input type="text" name="exp-company-${id}" placeholder="e.g. TechCorp Ltd." />
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Start Date</label>
+        <input type="text" name="exp-start-${id}" placeholder="e.g. Jan 2021" />
+      </div>
+      <div class="field-group">
+        <label>End Date</label>
+        <input type="text" name="exp-end-${id}" placeholder="e.g. Present" />
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Location</label>
+      <input type="text" name="exp-loc-${id}" placeholder="e.g. Bangalore, India or Remote" />
+    </div>
+    <div class="field-group">
+      <label>Description / Achievements</label>
+      <textarea name="exp-desc-${id}" placeholder="• Built X that improved Y by Z%&#10;• Led team of 5 engineers&#10;• Reduced load time by 40%"></textarea>
+    </div>
+  `;
+  list.appendChild(card);
+}
+
+/* ════════════════════════════════════════
+   EDUCATION REPEATER
+════════════════════════════════════════ */
+function addEducation() {
+  const id = ++educationCount;
+  const list = document.getElementById('education-list');
+  const card = document.createElement('div');
+  card.className = 'rep-card';
+  card.id = `edu-${id}`;
+  card.innerHTML = `
+    <div class="rep-card-header">
+      <span class="rep-card-title">Education #${id}</span>
+      <button class="btn-remove" onclick="removeCard('edu-${id}')">Remove</button>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Degree / Certification *</label>
+        <input type="text" name="edu-degree-${id}" placeholder="e.g. B.Tech Computer Science" />
+      </div>
+      <div class="field-group">
+        <label>Institution *</label>
+        <input type="text" name="edu-inst-${id}" placeholder="e.g. IIT Bombay" />
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Year / Duration</label>
+        <input type="text" name="edu-year-${id}" placeholder="e.g. 2018 – 2022" />
+      </div>
+      <div class="field-group">
+        <label>Grade / Score</label>
+        <input type="text" name="edu-grade-${id}" placeholder="e.g. 8.5 CGPA or First Class" />
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Notes (optional)</label>
+      <input type="text" name="edu-notes-${id}" placeholder="Relevant courses, achievements, thesis..." />
+    </div>
+  `;
+  list.appendChild(card);
+}
+
+/* ════════════════════════════════════════
+   SKILLS REPEATER
+════════════════════════════════════════ */
+function addSkillGroup() {
+  const id = ++skillGroupCount;
+  const container = document.getElementById('skill-groups');
+  const card = document.createElement('div');
+  card.className = 'rep-card';
+  card.id = `sg-${id}`;
+  card.innerHTML = `
+    <div class="rep-card-header">
+      <span class="rep-card-title">Skill Category #${id}</span>
+      <button class="btn-remove" onclick="removeCard('sg-${id}')">Remove</button>
+    </div>
+    <div class="field-group">
+      <label>Category Name</label>
+      <input type="text" name="sg-name-${id}" placeholder="e.g. Frontend, Backend, Tools, Languages" />
+    </div>
+    <div class="field-group">
+      <label>Skills</label>
+      <div class="skills-input-row">
+        <input type="text" id="sg-input-${id}" placeholder="Type a skill and press Enter" onkeydown="handleSkillEnter(event, ${id})" />
+        <button class="btn-tag-add" onclick="addSkillTag(${id})">Add</button>
+      </div>
+      <div class="tags-container" id="sg-tags-${id}"></div>
+    </div>
+  `;
+  container.appendChild(card);
+}
+
+function handleSkillEnter(e, id) {
+  if (e.key === 'Enter') { e.preventDefault(); addSkillTag(id); }
+}
+
+function addSkillTag(id) {
+  const input = document.getElementById(`sg-input-${id}`);
+  const val = input.value.trim();
+  if (!val) return;
+  const container = document.getElementById(`sg-tags-${id}`);
+  const tag = document.createElement('div');
+  tag.className = 'tag';
+  tag.dataset.skill = val;
+  tag.innerHTML = `${val} <button onclick="this.parentElement.remove()" title="Remove">×</button>`;
+  container.appendChild(tag);
+  input.value = '';
+  input.focus();
+}
+
+/* ════════════════════════════════════════
+   PROJECTS REPEATER
+════════════════════════════════════════ */
+function addProject() {
+  const id = ++projectCount;
+  const list = document.getElementById('projects-list');
+  const card = document.createElement('div');
+  card.className = 'rep-card';
+  card.id = `proj-${id}`;
+  card.innerHTML = `
+    <div class="rep-card-header">
+      <span class="rep-card-title">Project #${id}</span>
+      <button class="btn-remove" onclick="removeCard('proj-${id}')">Remove</button>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Project Name *</label>
+        <input type="text" name="proj-name-${id}" placeholder="e.g. E-Commerce Platform" />
+      </div>
+      <div class="field-group">
+        <label>Tech Stack</label>
+        <input type="text" name="proj-tech-${id}" placeholder="e.g. React, Node.js, MongoDB" />
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Description *</label>
+      <textarea name="proj-desc-${id}" placeholder="What does it do? What problem does it solve? What was your role?"></textarea>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Live URL</label>
+        <input type="url" name="proj-live-${id}" placeholder="https://..." />
+      </div>
+      <div class="field-group">
+        <label>GitHub URL</label>
+        <input type="url" name="proj-git-${id}" placeholder="https://github.com/..." />
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Emoji / Icon</label>
+      <input type="text" name="proj-emoji-${id}" placeholder="e.g. 🛒 🚀 📊" />
+    </div>
+  `;
+  list.appendChild(card);
+}
+
+/* ════════════════════════════════════════
+   UTILS
+════════════════════════════════════════ */
+function removeCard(id) { document.getElementById(id)?.remove(); }
+
+function selectTheme(el) {
+  document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTheme = el.dataset.theme;
+}
+
+/* ════════════════════════════════════════
+   DATA COLLECTION
+════════════════════════════════════════ */
+function collectData() {
+  const g = id => document.getElementById(id)?.value?.trim() || '';
+  const gn = name => document.querySelector(`[name="${name}"]`)?.value?.trim() || '';
+
+  // Experience
+  const experience = [];
+  document.querySelectorAll('[id^="exp-"]').forEach(card => {
+    const id = card.id.split('-')[1];
+    const title = gn(`exp-title-${id}`);
+    if (title) experience.push({
+      title, company: gn(`exp-company-${id}`),
+      start: gn(`exp-start-${id}`), end: gn(`exp-end-${id}`),
+      location: gn(`exp-loc-${id}`), description: gn(`exp-desc-${id}`)
+    });
+  });
+
+  // Education
+  const education = [];
+  document.querySelectorAll('[id^="edu-"]').forEach(card => {
+    const id = card.id.split('-')[1];
+    const degree = gn(`edu-degree-${id}`);
+    if (degree) education.push({
+      degree, institution: gn(`edu-inst-${id}`),
+      year: gn(`edu-year-${id}`), grade: gn(`edu-grade-${id}`),
+      notes: gn(`edu-notes-${id}`)
+    });
+  });
+
+  // Skills
+  const skills = [];
+  document.querySelectorAll('[id^="sg-"]').forEach(card => {
+    const id = card.id.split('-')[1];
+    const name = gn(`sg-name-${id}`) || `Category ${id}`;
+    const tags = [...card.querySelectorAll('.tag')].map(t => t.dataset.skill).filter(Boolean);
+    if (tags.length) skills.push({ name, tags });
+  });
+
+  // Projects
+  const projects = [];
+  document.querySelectorAll('[id^="proj-"]').forEach(card => {
+    const id = card.id.split('-')[1];
+    const name = gn(`proj-name-${id}`);
+    if (name) projects.push({
+      name, tech: gn(`proj-tech-${id}`), description: gn(`proj-desc-${id}`),
+      live: gn(`proj-live-${id}`), github: gn(`proj-git-${id}`),
+      emoji: gn(`proj-emoji-${id}`) || '🚀'
+    });
+  });
+
+  return {
+    name: g('name'), title: g('title'), location: g('location'),
+    email: g('email'), phone: g('phone'),
+    linkedin: g('linkedin'), github: g('github'), website: g('website'), twitter: g('twitter'),
+    tagline: g('tagline'), bio: g('bio'),
+    yearsExp: g('years-exp'), openTo: g('open-to'),
+    statProjects: g('stat-projects'), statClients: g('stat-clients'), statCoffee: g('stat-coffee'),
+    heroEmoji: g('hero-emoji'), ctaLabel: g('cta-label') || "Let's Connect",
+    showStats: document.getElementById('show-stats')?.checked,
+    showContact: document.getElementById('show-contact')?.checked,
+    theme: selectedTheme,
+    experience, education, skills, projects
+  };
+}
+
+/* ════════════════════════════════════════
+   GENERATE
+════════════════════════════════════════ */
+function generatePortfolio() {
+  const data = collectData();
+  if (!data.name) { alert('Please enter your name in Step 1!'); goStep(1); return; }
+  const html = buildPortfolioHTML(data);
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+
+  // Open in new tab AND trigger download
+  window.open(url, '_blank');
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${data.name.replace(/\s+/g, '-').toLowerCase()}-portfolio.html`;
+  a.click();
+}
+
+/* ════════════════════════════════════════
+   INIT — add one entry of each by default
+════════════════════════════════════════ */
+addExperience();
+addEducation();
+addSkillGroup();
+addProject();
+</script>
+
+<!-- ── PORTFOLIO GENERATOR ENGINE ── -->
+<script src="generator.js"></script>
+</body>
+</html>
