@@ -96,11 +96,3 @@ portfolio-builder/
 
 ---
 
-## Deploying Your Generated Portfolio
-
-The output is a **single HTML file** — deploy it anywhere for free:
-
-- **GitHub Pages** — Push to a repo, enable Pages
-- **Netlify Drop** — Drag & drop at netlify.com/drop
-- **Vercel** — Import or drag & drop
-- **Tiiny.host** — Instant free hosting for HTML files
